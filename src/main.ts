@@ -115,7 +115,12 @@ const resumeData = {
   }
 }
 
-function createElement(tag, classes, text, attrs) {
+function createElement(
+  tag: string,
+  classes?: string[],
+  text?: string,
+  attrs?: Record<string, string>
+) {
   const el = document.createElement(tag)
   if (classes) el.className = classes.join(' ')
   if (text) el.textContent = text
@@ -127,26 +132,26 @@ function createElement(tag, classes, text, attrs) {
   return el
 }
 
-function createSkillTag(comp) {
+function createSkillTag(comp: string) {
   const tag = createElement('span', ['skill-tag'])
   tag.textContent = comp
   return tag
 }
 
-function createTechBadge(skill) {
+function createTechBadge(skill: string) {
   const badge = createElement('div', ['tech-badge'])
   badge.textContent = skill
   return badge
 }
 
-function createDuty(duty) {
+function createDuty(duty: string) {
   const p = createElement('p', ['duty'])
   const strong = createElement('strong', [], duty)
   p.appendChild(strong)
   return p
 }
 
-function createExperienceItem(exp) {
+function createExperienceItem(exp: { company: string; role: string; dates: string; duties: string[] }) {
   const item = createElement('article', ['experience-item'])
   const companyName = createElement('div', ['company-name'])
   const strong = createElement('strong', [], exp.company)
@@ -165,7 +170,7 @@ function createExperienceItem(exp) {
   return item
 }
 
-function createEducationItem(edu) {
+function createEducationItem(edu: { degree: string; school: string; year: string }) {
   const item = createElement('article', ['education-item'])
   const degree = createElement('div', ['degree'], edu.degree)
   item.appendChild(degree)
@@ -176,7 +181,7 @@ function createEducationItem(edu) {
   return item
 }
 
-function createProjectCard(proj) {
+function createProjectCard(proj: { title: string; tags: string[]; duties: string[] }) {
   const div = createElement('div', [])
   const h3 = createElement('h3', [], proj.title)
   div.appendChild(h3)
@@ -256,8 +261,8 @@ function initScrollReveal() {
 
 // Initialize project filtering
 function initProjectFiltering() {
-  const filterBtns = document.querySelectorAll('.filter-btn')
-  const projectCards = document.querySelectorAll('.project-card')
+  const filterBtns = document.querySelectorAll('.filter-btn') as NodeListOf<HTMLButtonElement>
+  const projectCards = document.querySelectorAll('.project-card') as NodeListOf<HTMLDivElement>
   
   filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -310,16 +315,18 @@ function initTypewriter() {
 function initPulseAnimations() {
   const skillTags = document.querySelectorAll('.skill-tag')
   skillTags.forEach((tag, i) => {
-    tag.style.animation = `pulse 2s ease-in-out ${i * 0.1}s infinite`
+    ;(tag as HTMLElement).style.animation = `pulse 2s ease-in-out ${i * 0.1}s infinite`
   })
   
   const techBadges = document.querySelectorAll('.tech-badge')
   techBadges.forEach((badge, i) => {
-    badge.style.animation = `pulse 2s ease-in-out ${i * 0.1}s infinite`
+    ;(badge as HTMLElement).style.animation = `pulse 2s ease-in-out ${i * 0.1}s infinite`
   })
 }
 
-document.querySelector('#app').innerHTML = `
+const app = document.querySelector('#app')
+if (app) {
+  app.innerHTML = `
   <div class="terminal-overlay">
     <span class="terminal-cmd">dhanasekar@portfolio: ~$</span>
   </div>
@@ -388,6 +395,7 @@ document.querySelector('#app').innerHTML = `
       </div>
     </main>
 `
+}
 
 // Initialize effects
 initCustomCursor()
@@ -399,9 +407,9 @@ initPulseAnimations()
 // Populate skills grid
 const skillsGrid = document.getElementById('skills-grid')
 if (skillsGrid) {
-  resumeData.competencies.forEach((comp, i) => {
+  resumeData.competencies.forEach((comp, _i) => {
     const tag = createSkillTag(comp)
-    tag.style.animation = `pulse 2s ease-in-out ${i * 0.1}s infinite`
+    tag.style.animation = `pulse 2s ease-in-out ${_i * 0.1}s infinite`
     skillsGrid.appendChild(tag)
   })
 }
@@ -409,7 +417,7 @@ if (skillsGrid) {
 // Populate experience list
 const experienceList = document.getElementById('experience-list')
 if (experienceList) {
-  resumeData.experience.forEach((exp, i) => {
+  resumeData.experience.forEach((exp, _i) => {
     const item = createExperienceItem(exp)
     experienceList.appendChild(item)
   })
@@ -418,7 +426,7 @@ if (experienceList) {
 // Populate projects list with filtering
 const projectsList = document.getElementById('projects-list')
 if (projectsList) {
-  resumeData.keyProjects.forEach((proj, i) => {
+  resumeData.keyProjects.forEach((proj, _i) => {
     const projectCard = createProjectCard(proj)
     projectCard.dataset.tag = getProjectCategory(proj.tags)
     projectsList.appendChild(projectCard)
@@ -426,7 +434,7 @@ if (projectsList) {
 }
 
 // Get project category from tags
-function getProjectCategory(tags) {
+function getProjectCategory(tags: string[]) {
   if (tags.some(t => t.includes('Node') || t.includes('Express') || t.includes('Backend'))) {
     return 'backend'
   }
@@ -439,7 +447,7 @@ function getProjectCategory(tags) {
 // Populate education list
 const educationList = document.getElementById('education-list')
 if (educationList) {
-  resumeData.education.forEach((edu, i) => {
+  resumeData.education.forEach((edu, _i) => {
     const item = createEducationItem(edu)
     educationList.appendChild(item)
   })
